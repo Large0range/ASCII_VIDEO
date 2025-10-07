@@ -1,0 +1,58 @@
+#include <opencv4/opencv2/opencv.hpp>
+#include <iostream>
+
+
+const std::string characters = "$@B%8&WM#*oahkbdpqwmZ0OQLCJUYXzcvunxrjft/|()1{}[]?-_+~<>i!lI;:,\"^`'. ";
+const int res_width = 120;
+const int res_height = 60;
+
+const int wait = 1;
+
+int main(int argc, char *argv[])
+{
+  cv::VideoCapture video(0);
+  if (!video.isOpened())
+  {
+    std::cerr << "Could not open camera" << std::endl;
+    return -1;
+  }
+
+  cv::Mat frame;
+  video >> frame;
+
+  while (1)
+  {
+  video >> frame;
+  if (frame.empty())
+  {
+    std::cerr << "Frame empty" << std::endl;
+    return -1;
+  }
+
+  cv::Mat gray;
+  cv::Mat resized;
+
+  cv::cvtColor(frame, gray, cv::COLOR_BGR2GRAY);
+  cv::resize(gray, resized, cv::Size(res_width, res_height));
+
+
+  std::cout << "\033[2J\033[H" << std::flush;
+  
+  for (int y = 0; y < res_height; y++)
+  {
+    for (int x = 0; x < res_width; x++)
+    {
+      unsigned char brightness = resized.at<unsigned char>(y, x);
+      float normal = 1-(brightness / 255.0f);
+      std::cout << characters[(int)(normal * (characters.size() - 1))];
+    }
+    std::cout << std::endl;
+  }
+
+
+  if (cv::waitKey(wait) == 'q')
+  {
+    break;
+  }
+  }
+}
